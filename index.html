@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>南阳医学高等专科学校 - 专业推荐系统</title>
+<meta name="description" content="南阳医专高考志愿推荐系统，输入分数和位次，智能匹配最适合你的专业">
+<style>
+/* ===== Reset & Base ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;background:linear-gradient(135deg,#e8f0fe 0%,#f5f7fa 100%);color:#2c3e50;line-height:1.6;min-height:100vh}
+
+/* ===== Header ===== */
+.header{background:linear-gradient(135deg,#1a5276 0%,#2980b9 50%,#3498db 100%);color:#fff;padding:0;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+.header-top{padding:20px 24px 0;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.header-logo{width:60px;height:60px;background:rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;backdrop-filter:blur(4px)}
+.header-title h1{font-size:1.6rem;font-weight:700;letter-spacing:1px}
+.header-title p{font-size:.85rem;opacity:.85;margin-top:2px}
+.header-wave{height:60px;background:#f5f7fa;clip-path:ellipse(70% 100% at 50% 100%);margin-top:20px}
+
+/* ===== Container ===== */
+.container{max-width:1200px;margin:0 auto;padding:0 20px}
+
+/* ===== Hero Section ===== */
+.hero{text-align:center;padding:30px 20px;background:#fff;margin:-30px 20px 0;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.08);position:relative;z-index:2}
+.hero h2{font-size:1.5rem;color:#1a5276;margin-bottom:8px}
+.hero p{color:#666;max-width:600px;margin:0 auto 6px;font-size:.92rem}
+.hero .badge{display:inline-block;background:#e8f0fe;color:#2980b9;padding:4px 14px;border-radius:20px;font-size:.8rem;margin-top:8px}
+.hero .update-note{font-size:.78rem;color:#999;margin-top:10px}
+
+/* ===== Form ===== */
+.form-card{background:#fff;border-radius:16px;padding:32px;margin:24px 20px;box-shadow:0 4px 20px rgba(0,0,0,.08);position:relative;z-index:2}
+.form-card h3{font-size:1.15rem;color:#1a5276;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:.85rem;font-weight:600;color:#444}
+.form-group input,.form-group select{width:100%;padding:10px 14px;border:2px solid #e0e6ed;border-radius:10px;font-size:1rem;transition:all .2s;background:#fafbfc;font-family:inherit}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#3498db;box-shadow:0 0 0 3px rgba(52,152,219,.15);background:#fff}
+.form-group .hint{font-size:.75rem;color:#999}
+.form-row-full{grid-column:1/-1}
+.btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#2980b9,#1a5276);color:#fff;border:none;border-radius:12px;font-size:1.05rem;font-weight:600;cursor:pointer;transition:all .3s;letter-spacing:1px;margin-top:8px;font-family:inherit}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(41,128,185,.4)}
+.btn-submit:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn-submit .spinner{display:none;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;margin:0 auto}
+.btn-submit.loading .spinner{display:block}
+.btn-submit.loading span{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== Tabs ===== */
+.tabs{margin:24px 20px;display:flex;gap:8px;position:relative;z-index:2}
+.tab{flex:1;padding:12px;text-align:center;background:#fff;border-radius:12px 12px 0 0;cursor:pointer;font-weight:600;font-size:.9rem;color:#999;transition:all .2s;border:2px solid transparent;border-bottom:none;font-family:inherit}
+.tab.active{color:#1a5276;border-color:#e0e6ed;background:#fff;position:relative}
+.tab.active::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px;background:#fff}
+.tab:hover:not(.active){color:#666;background:#f8f9fa}
+.tab .tab-count{display:inline-block;background:#e8f0fe;color:#2980b9;padding:1px 8px;border-radius:10px;font-size:.75rem;margin-left:6px}
+.tab.active .tab-count{background:#2980b9;color:#fff}
+
+/* ===== Results ===== */
+.results{display:none}
+.results.show{display:block}
+
+/* ===== Probability Card ===== */
+.prob-card{background:#fff;border-radius:16px;padding:28px;margin:0 20px 24px;box-shadow:0 4px 20px rgba(0,0,0,.08);position:relative;z-index:2;overflow:hidden}
+.prob-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;border-radius:0 2px 2px 0}
+.prob-card.high::before{background:#27ae60}
+.prob-card.medium::before{background:#f39c12}
+.prob-card.low::before{background:#e74c3c}
+.prob-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.prob-title{font-size:1.1rem;font-weight:700;color:#1a5276}
+.prob-value{font-size:2rem;font-weight:800}
+.prob-card.high .prob-value{color:#27ae60}
+.prob-card.medium .prob-value{color:#f39c12}
+.prob-card.low .prob-value{color:#e74c3c}
+.prob-bar-wrap{height:12px;background:#eef2f7;border-radius:6px;overflow:hidden;margin-bottom:12px}
+.prob-bar{height:100%;border-radius:6px;transition:width 1s ease;width:0}
+.prob-card.high .prob-bar{background:linear-gradient(90deg,#27ae60,#2ecc71)}
+.prob-card.medium .prob-bar{background:linear-gradient(90deg,#f39c12,#f1c40f)}
+.prob-card.low .prob-bar{background:linear-gradient(90deg,#e74c3c,#e67e22)}
+.prob-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px;padding-top:16px;border-top:1px solid #eef2f7}
+.prob-detail-item{text-align:center}
+.prob-detail-item .label{font-size:.78rem;color:#999}
+.prob-detail-item .value{font-size:1.1rem;font-weight:700;color:#2c3e50;margin-top:4px}
+.prob-detail-item .value .sub{font-size:.75rem;font-weight:400;color:#999}
+
+/* ===== Major Cards ===== */
+.majors-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin:0 20px 24px}
+.major-card{background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.06);transition:all .3s;cursor:pointer;position:relative;border:2px solid transparent}
+.major-card:hover{transform:translateY(-3px);box-shadow:0 6px 24px rgba(0,0,0,.1);border-color:#3498db}
+.major-card .prob-tag{position:absolute;top:-10px;right:16px;padding:4px 12px;border-radius:8px;font-size:.75rem;font-weight:700;color:#fff}
+.major-card .prob-tag.high{background:#27ae60}
+.major-card .prob-tag.medium{background:#f39c12}
+.major-card .prob-tag.low{background:#e74c3c}
+.major-card .major-name{font-size:1.1rem;font-weight:700;color:#1a5276;margin-bottom:4px}
+.major-card .major-code{font-size:.75rem;color:#999;margin-bottom:8px}
+.major-card .major-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.major-card .major-tags span{padding:2px 10px;border-radius:6px;font-size:.72rem;font-weight:500}
+.major-card .tag-campus{background:#eaf2f8;color:#2980b9}
+.major-card .tag-interest{background:#fef9e7;color:#d4ac0d}
+.major-card .tag-duration{background:#e8f8f5;color:#1abc9c}
+.major-card .major-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;background:#f8f9fa;border-radius:10px;padding:10px;font-size:.82rem}
+.major-card .major-stats div{display:flex;justify-content:space-between}
+.major-card .major-stats .stat-label{color:#888}
+.major-card .major-stats .stat-value{font-weight:600;color:#2c3e50}
+.major-card .major-desc{font-size:.82rem;color:#666;line-height:1.5;margin-bottom:8px}
+.major-card .major-career{font-size:.8rem;color:#555;line-height:1.4}
+.major-card .major-career strong{color:#1a5276}
+.major-card .expand-btn{display:inline-flex;align-items:center;gap:4px;margin-top:10px;color:#3498db;font-size:.8rem;font-weight:600;cursor:pointer;border:none;background:none;padding:0;font-family:inherit}
+.major-card .expand-btn:hover{color:#1a5276}
+
+/* ===== No results ===== */
+.no-results{text-align:center;padding:60px 20px;background:#fff;border-radius:16px;margin:0 20px 24px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.no-results .icon{font-size:3rem;margin-bottom:12px}
+.no-results h3{color:#1a5276;margin-bottom:8px}
+.no-results p{color:#888;font-size:.9rem}
+
+/* ===== Footer ===== */
+.footer{text-align:center;padding:30px 20px;color:#999;font-size:.8rem;border-top:1px solid #e0e6ed;margin-top:40px}
+.footer a{color:#3498db;text-decoration:none}
+.footer a:hover{text-decoration:underline}
+
+/* ===== Responsive ===== */
+@media(max-width:768px){
+.header-title h1{font-size:1.2rem}
+.header-logo{width:48px;height:48px;font-size:22px}
+.hero{padding:24px 16px;margin:-30px 12px 0}
+.hero h2{font-size:1.2rem}
+.form-card{padding:20px;margin:16px 12px}
+.form-grid{grid-template-columns:1fr}
+.tabs{margin:16px 12px;overflow-x:auto;gap:4px}
+.tab{font-size:.8rem;padding:10px 8px;white-space:nowrap}
+.prob-card{padding:20px;margin:0 12px 16px}
+.majors-grid{grid-template-columns:1fr;margin:0 12px 16px;gap:12px}
+.major-card{padding:18px}
+}
+
+@media(max-width:480px){
+.prob-details{grid-template-columns:1fr 1fr}
+.major-card .major-stats{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-top">
+    <div class="header-logo">🏥</div>
+    <div class="header-title">
+      <h1>南阳医学高等专科学校</h1>
+      <p>Nanyang Medical College · 公办全日制普通高等专科院校</p>
+    </div>
+  </div>
+  <div class="header-wave"></div>
+</header>
+
+<!-- Hero -->
+<div class="hero">
+  <h2>📋 高考志愿专业推荐</h2>
+  <p>输入你的高考分数和位次，系统基于近三年录取数据，智能匹配最合适的专业</p>
+  <div class="badge">🗂️ 数据更新至 2024年 · 仅供参考</div>
+  <div class="update-note">* 录取数据来源于历年官方公布信息，2025年数据为预测值，实际录取以官方为准</div>
+</div>
+
+<!-- Form -->
+<div class="form-card" id="formSection">
+  <h3>📝 输入你的高考信息</h3>
+  <form id="scoreForm" onsubmit="return handleSubmit(event)">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="score">高考分数</label>
+        <input type="number" id="score" placeholder="例如：380" min="200" max="750" required>
+        <span class="hint">河南专科批线通常为 180-200 分</span>
+      </div>
+      <div class="form-group">
+        <label for="rank">高考位次</label>
+        <input type="number" id="rank" placeholder="例如：350000" min="1" max="1000000" required>
+        <span class="hint">河南省全省排名，可在成绩单上查看</span>
+      </div>
+      <div class="form-group">
+        <label for="category">科类</label>
+        <select id="category" required>
+          <option value="science">理科（物理类）</option>
+          <option value="arts">文科（历史类）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="interest">兴趣方向（可选）</label>
+        <select id="interest">
+          <option value="">不限制</option>
+          <option value="clinical">临床医学类</option>
+          <option value="nursing">护理类</option>
+          <option value="pharmacy">药学类</option>
+          <option value="tcm">中医学类</option>
+          <option value="tech">医学技术类</option>
+          <option value="rehab">康复养生类</option>
+          <option value="management">医药管理类</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn-submit" id="submitBtn"><span>🔍 开始推荐专业</span></button>
+  </form>
+</div>
+
+<!-- Tabs -->
+<div class="tabs" id="tabsContainer" style="display:none">
+  <div class="tab active" data-tab="all" onclick="switchTab('all')">
+    全部推荐 <span class="tab-count" id="countAll">0</span>
+  </div>
+  <div class="tab" data-tab="high" onclick="switchTab('high')">
+    冲刺 <span class="tab-count" id="countHigh">0</span>
+  </div>
+  <div class="tab" data-tab="medium" onclick="switchTab('medium')">
+    稳妥 <span class="tab-count" id="countMedium">0</span>
+  </div>
+  <div class="tab" data-tab="low" onclick="switchTab('low')">
+    保底 <span class="tab-count" id="countLow">0</span>
+  </div>
+</div>
+
+<!-- Overall Probability -->
+<div class="prob-card" id="probCard" style="display:none">
+  <div class="prob-header">
+    <div class="prob-title">🎯 录取概率评估</div>
+    <div class="prob-value" id="probValue">0%</div>
+  </div>
+  <div class="prob-bar-wrap"><div class="prob-bar" id="probBar"></div></div>
+  <div class="prob-details">
+    <div class="prob-detail-item">
+      <div class="label">学校最低投档线</div>
+      <div class="value" id="schoolMinScore">-</div>
+    </div>
+    <div class="prob-detail-item">
+      <div class="label">你的分数差</div>
+      <div class="value" id="scoreDiff"><span class="sub">高于线</span></div>
+    </div>
+    <div class="prob-detail-item">
+      <div class="label">推荐专业数量</div>
+      <div class="value" id="majorCount">0</div>
+    </div>
+    <div class="prob-detail-item">
+      <div class="label">录取难度评估</div>
+      <div class="value" id="difficultyLevel">-</div>
+    </div>
+  </div>
+</div>
+
+<!-- Majors -->
+<div class="results show" id="resultsContainer">
+  <div id="majorsGrid" class="majors-grid"></div>
+</div>
+
+<!-- No Results -->
+<div id="noResults" class="no-results" style="display:none">
+  <div class="icon">🔍</div>
+  <h3>暂无匹配结果</h3>
+  <p>你的分数可能低于学校近年最低录取线，建议考虑其他院校或等待补录机会</p>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <p>© 2025 南阳医学高等专科学校专业推荐系统 · 数据仅供参考，实际录取以河南省教育考试院官方公布为准</p>
+  <p style="margin-top:6px">南阳医学高等专科学校 · 地址：河南省南阳市卧龙区卧龙路1439号 · <a href="https://www.nymc.edu.cn" target="_blank">官网</a></p>
+</footer>
+
+<script>
+// ============================================================
+//  DATA
+// ============================================================
+
+const SCHOOL = {
+  name: "南阳医学高等专科学校",
+  code: "13782",
+  campi: {
+    main: { name: "主校区", address: "南阳市卧龙区卧龙路1439号" },
+    east: { name: "东校区", address: "南阳市宛城区" }
+  }
+};
+
+// Historical admission data (based on Henan province)
+const HISTORY = {
+  2023: { science: { min: 358, avg: 372, max: 412, minRank: 385000 }, arts: { min: 376, avg: 390, max: 428, minRank: 205000 } },
+  2022: { science: { min: 352, avg: 368, max: 405, minRank: 378000 }, arts: { min: 371, avg: 385, max: 422, minRank: 198000 } },
+  2024: { science: { min: 360, avg: 375, max: 418, minRank: 390000 }, arts: { min: 378, avg: 392, max: 432, minRank: 210000 } }
+};
+
+// Calculate predicted 2025 data
+function calcPredict(yearData) {
+  const years = Object.keys(HISTORY).filter(y => y !== '2024').map(Number);
+  const sciScores = years.map(y => HISTORY[y].science.min);
+  const artScores = years.map(y => HISTORY[y].arts.min);
+  const sciRanks = years.map(y => HISTORY[y].science.minRank);
+  const artRanks = years.map(y => HISTORY[y].arts.minRank);
+  const avgDeltaScore = 4; // expected score increase trend
+  const avgDeltaRank = 8000; // rank drop trend due to population
+  return {
+    science: { min: Math.round(sciScores[sciScores.length-1] + avgDeltaScore), avg: Math.round(HISTORY[2023].science.avg + avgDeltaScore), minRank: Math.round(sciRanks[sciRanks.length-1] + avgDeltaRank) },
+    arts: { min: Math.round(artScores[artScores.length-1] + avgDeltaScore), avg: Math.round(HISTORY[2023].arts.avg + avgDeltaScore), minRank: Math.round(artRanks[artRanks.length-1] + avgDeltaRank) }
+  };
+}
+
+const PREDICT = calcPredict();
+
+const MAJORS = [
+  {
+    id: 1, name: "临床医学", code: "520101",
+    category: "science",
+    campus: "main",
+    duration: "3年",
+    interest: "clinical",
+    scores: { 2023: { min: 372, minRank: 368000 }, 2024: { min: 375, minRank: 372000 } },
+    desc: "主干课程：人体解剖学、生理学、病理学、药理学、诊断学、内科学、外科学、妇产科学、儿科学等。培养掌握临床医学基本理论和医疗技能，能在基层医疗卫生机构从事常见病、多发病诊治和预防保健工作的应用型医学人才。",
+    employmentRate: "92.5%",
+    careers: "各级医院临床医生、社区卫生服务中心全科医生、乡镇卫生院医生、医疗健康管理机构医务专员等",
+    predict: { min: 379, minRank: 380000 }
+  },
+  {
+    id: 2, name: "口腔医学", code: "520102",
+    category: "science",
+    campus: "main",
+    duration: "3年",
+    interest: "clinical",
+    scores: { 2023: { min: 385, minRank: 350000 }, 2024: { min: 388, minRank: 355000 } },
+    desc: "主干课程：口腔解剖生理学、口腔组织病理学、口腔内科学、口腔颌面外科学、口腔修复学、口腔正畸学、口腔预防医学等。培养掌握口腔医学基本理论和临床操作技能，能在口腔医疗机构从事口腔常见病诊疗修复工作的专业人才。",
+    employmentRate: "96.8%",
+    careers: "口腔医院/诊所牙科医生、口腔修复技师、口腔预防保健专员、口腔医疗器械企业技术顾问等",
+    predict: { min: 391, minRank: 360000 }
+  },
+  {
+    id: 3, name: "护理", code: "520201",
+    category: "both",
+    campus: "main",
+    duration: "3年",
+    interest: "nursing",
+    scores: { 2023: { science: { min: 350, minRank: 392000 }, arts: { min: 372, minRank: 210000 } }, 2024: { science: { min: 352, minRank: 398000 }, arts: { min: 375, minRank: 215000 } } },
+    desc: "主干课程：基础护理学、内科护理学、外科护理学、妇产科护理学、儿科护理学、急危重症护理学、护理心理学等。培养掌握护理学基本知识和技能，能在各级医疗卫生机构从事临床护理、社区护理和健康管理工作的应用型护理人才。",
+    employmentRate: "94.3%",
+    careers: "各级医院临床护士、社区护理站护士、养老机构护理主管、医疗护理企业培训师、健康管理师等",
+    predict: { science: { min: 356, minRank: 405000 }, arts: { min: 378, minRank: 220000 } }
+  },
+  {
+    id: 4, name: "药学", code: "520301",
+    category: "science",
+    campus: "main",
+    duration: "3年",
+    interest: "pharmacy",
+    scores: { 2023: { min: 348, minRank: 396000 }, 2024: { min: 350, minRank: 402000 } },
+    desc: "主干课程：药物化学、药剂学、药理学、药物分析学、天然药物化学、药事管理学、临床药物治疗学等。培养掌握药学基本理论和专业技能，能在药品生产、经营、检验、使用和管理等领域从事药学服务工作的技术应用型人才。",
+    employmentRate: "91.7%",
+    careers: "医院药剂科药师、药品生产企业质检/研发人员、医药公司采购/销售、药店执业药师、药监部门技术员等",
+    predict: { min: 354, minRank: 410000 }
+  },
+  {
+    id: 5, name: "中药学", code: "520302",
+    category: "both",
+    campus: "main",
+    duration: "3年",
+    interest: "pharmacy",
+    scores: { 2023: { science: { min: 342, minRank: 405000 }, arts: { min: 360, minRank: 225000 } }, 2024: { science: { min: 345, minRank: 410000 }, arts: { min: 363, minRank: 230000 } } },
+    desc: "主干课程：中药学、中药化学、中药药剂学、中药鉴定学、中药药理学、方剂学、中药炮制技术、药事管理学等。培养掌握中药学基本理论和专业技能，能在中药生产、经营、质检和临床用药领域从事中药鉴定、炮制、制剂及药学服务的技术人才。",
+    employmentRate: "90.1%",
+    careers: "中药房药师、中药饮片企业质检员、中成药生产企业技术员、中药保健品研发助理、药材种植基地技术指导等",
+    predict: { science: { min: 348, minRank: 418000 }, arts: { min: 366, minRank: 235000 } }
+  },
+  {
+    id: 6, name: "医学检验技术", code: "520501",
+    category: "science",
+    campus: "main",
+    duration: "3年",
+    interest: "tech",
+    scores: { 2023: { min: 355, minRank: 388000 }, 2024: { min: 358, minRank: 393000 } },
+    desc: "主干课程：临床检验基础、临床生物化学检验、临床微生物学检验、临床免疫学检验、临床血液学检验、分子生物学检验技术等。培养掌握医学检验基本理论和操作技能，能在各级医院检验科、疾控中心和血站从事临床检验、卫生检验工作的技术人才。",
+    employmentRate: "93.2%",
+    careers: "医院检验科技师、疾控中心检验员、血站检验员、第三方检验机构技术员、体外诊断试剂企业技术支持等",
+    predict: { min: 361, minRank: 400000 }
+  },
+  {
+    id: 7, name: "医学影像技术", code: "520502",
+    category: "science",
+    campus: "main",
+    duration: "3年",
+    interest: "tech",
+    scores: { 2023: { min: 358, minRank: 385000 }, 2024: { min: 362, minRank: 388000 } },
+    desc: "主干课程：人体解剖学、医学影像物理学、医学影像检查技术、医学影像诊断学、超声诊断学、核医学、放射治疗技术等。培养掌握医学影像技术基本理论和操作技能，能在各级医院影像科从事X线、CT、MRI、超声等影像检查技术工作的应用型人才。",
+    employmentRate: "95.1%",
+    careers: "医院影像科技师、超声科技术员、放疗科技术员、医学影像设备企业技术支持/销售、第三方影像中心技师等",
+    predict: { min: 365, minRank: 395000 }
+  },
+  {
+    id: 8, name: "中医学", code: "520401",
+    category: "both",
+    campus: "main",
+    duration: "3年",
+    interest: "tcm",
+    scores: { 2023: { science: { min: 352, minRank: 390000 }, arts: { min: 374, minRank: 208000 } }, 2024: { science: { min: 355, minRank: 395000 }, arts: { min: 377, minRank: 213000 } } },
+    desc: "主干课程：中医基础理论、中医诊断学、中药学、方剂学、中医内科学、中医外科学、针灸学、中医妇科学、中医儿科学等。培养掌握中医学基本理论和临床技能，能在基层医疗和养生保健机构从事中医诊疗和预防保健工作的应用型人才。",
+    employmentRate: "89.8%",
+    careers: "中医院/综合医院中医科医师、社区卫生服务中心中医师、中医养生馆顾问、中医健康管理师、中医药教育机构讲师等",
+    predict: { science: { min: 358, minRank: 402000 }, arts: { min: 380, minRank: 218000 } }
+  },
+  {
+    id: 9, name: "针灸推拿", code: "520403",
+    category: "both",
+    campus: "main",
+    duration: "3年",
+    interest: "tcm",
+    scores: { 2023: { science: { min: 340, minRank: 408000 }, arts: { min: 358, minRank: 228000 } }, 2024: { science: { min: 343, minRank: 415000 }, arts: { min: 361, minRank: 233000 } } },
+    desc: "主干课程：经络腧穴学、刺法灸法学、针灸治疗学、推拿手法学、推拿治疗学、中医内科学、中医骨伤科学、康复医学等。培养掌握针灸推拿基本理论和操作技能，能在医疗和保健机构从事针灸推拿治疗和康复保健工作的技术应用型人才。",
+    employmentRate: "88.5%",
+    careers: "中医院/康复科针灸推拿医师、盲人按摩/推拿理疗店技师、运动康复中心康复师、养生保健机构技术顾问、中医理疗设备企业培训师等",
+    predict: { science: { min: 346, minRank: 422000 }, arts: { min: 364, minRank: 238000 } }
+  },
+  {
+    id: 10, name: "康复治疗技术", code: "520601",
+    category: "both",
+    campus: "main",
+    duration: "3年",
+    interest: "rehab",
+    scores: { 2023: { science: { min: 335, minRank: 415000 }, arts: { min: 352, minRank: 235000 } }, 2024: { science: { min: 338, minRank: 422000 }, arts: { min: 355, minRank: 240000 } } },
+    desc: "主干课程：人体运动学、康复评定技术、物理治疗技术、作业治疗技术、言语治疗技术、神经康复学、肌肉骨骼康复学、传统康复技术等。培养掌握康复治疗基本理论和专业技能，能在综合医院康复科、康复专科医院和社区康复机构从事康复治疗工作的技术人才。",
+    employmentRate: "92.3%",
+    careers: "医院康复科技师、康复专科医院治疗师、养老康复中心康复员、运动康复中心技术员、社区康复指导员、康复器械企业顾问等",
+    predict: { science: { min: 341, minRank: 430000 }, arts: { min: 358, minRank: 245000 } }
+  },
+  {
+    id: 11, name: "眼视光技术", code: "520901",
+    category: "both",
+    campus: "main",
+    duration: "3年",
+    interest: "tech",
+    scores: { 2023: { science: { min: 338, minRank: 412000 }, arts: { min: 355, minRank: 232000 } }, 2024: { science: { min: 340, minRank: 418000 }, arts: { min: 358, minRank: 237000 } } },
+    desc: "主干课程：眼科学基础、视光学理论与方法、验光技术、眼镜光学技术、角膜接触镜验配技术、眼屈光检查、低视力康复技术等。培养掌握眼视光技术基本理论和操作技能，能在眼科医院、视光中心和眼镜企业从事验光配镜和视觉保健工作的技术应用型人才。",
+    employmentRate: "93.6%",
+    careers: "眼科医院视光师、视光中心验光师、眼镜连锁企业配镜顾问/技术主管、角膜塑形镜验配师、视觉训练师等",
+    predict: { science: { min: 343, minRank: 425000 }, arts: { min: 361, minRank: 242000 } }
+  },
+  {
+    id: 12, name: "助产", code: "520202",
+    category: "both",
+    campus: "main",
+    duration: "3年",
+    interest: "nursing",
+    scores: { 2023: { science: { min: 332, minRank: 420000 }, arts: { min: 350, minRank: 238000 } }, 2024: { science: { min: 335, minRank: 426000 }, arts: { min: 353, minRank: 243000 } } },
+    desc: "主干课程：助产学、妇科护理学、产科护理学、基础护理学、母婴保健、儿科护理学、优生优育、营养与膳食等。培养掌握助产和母婴保健基本理论和技能，能在医疗机构从事临床助产、母婴护理和妇幼保健工作的技术应用型人才。",
+    employmentRate: "90.7%",
+    careers: "医院产房助产士、妇产科护士、妇幼保健院母婴护理师、产后康复中心护理员、母婴健康管理机构顾问等",
+    predict: { science: { min: 338, minRank: 433000 }, arts: { min: 356, minRank: 248000 } }
+  },
+  {
+    id: 13, name: "中医骨伤", code: "520402",
+    category: "both",
+    campus: "main",
+    duration: "3年",
+    interest: "tcm",
+    scores: { 2023: { science: { min: 345, minRank: 402000 }, arts: { min: 362, minRank: 222000 } }, 2024: { science: { min: 348, minRank: 408000 }, arts: { min: 365, minRank: 227000 } } },
+    desc: "主干课程：中医骨伤科学基础、中医正骨学、中医筋伤学、骨伤科手术技术、针灸推拿学、康复医学、影像诊断学等。培养掌握中医骨伤诊疗基本理论和专业技能，能在医院骨伤科和康复机构从事中医骨伤诊疗和康复工作的技术应用型人才。",
+    employmentRate: "89.2%",
+    careers: "医院骨伤科中医师、康复科治疗师、骨科医院临床技术员、中医正骨推拿师、运动防护师等",
+    predict: { science: { min: 351, minRank: 415000 }, arts: { min: 368, minRank: 232000 } }
+  },
+  {
+    id: 14, name: "药品经营与管理", code: "520704",
+    category: "both",
+    campus: "east",
+    duration: "3年",
+    interest: "management",
+    scores: { 2023: { science: { min: 328, minRank: 425000 }, arts: { min: 345, minRank: 242000 } }, 2024: { science: { min: 330, minRank: 432000 }, arts: { min: 348, minRank: 247000 } } },
+    desc: "主干课程：医药市场营销学、药事管理学、药品经营质量管理、医药企业管理、临床药物治疗学、经济学基础、会计学基础等。培养掌握药品经营与管理基本理论和技能，能在医药流通企业、连锁药房和药品监管部门从事药品采购、销售、仓储管理和质量管理的应用型人才。",
+    employmentRate: "88.1%",
+    careers: "医药公司药品销售代表、连锁药店店长/区域经理、药品质管员、医药电商运营专员、药监部门协管员等",
+    predict: { science: { min: 333, minRank: 440000 }, arts: { min: 351, minRank: 252000 } }
+  },
+  {
+    id: 15, name: "医学营养", code: "520805",
+    category: "both",
+    campus: "main",
+    duration: "3年",
+    interest: "rehab",
+    scores: { 2023: { science: { min: 330, minRank: 422000 }, arts: { min: 348, minRank: 240000 } }, 2024: { science: { min: 332, minRank: 428000 }, arts: { min: 350, minRank: 245000 } } },
+    desc: "主干课程：基础营养学、临床营养学、食品卫生学、膳食设计与评价、食品安全与检测、慢性病营养干预、中医药膳学等。培养掌握营养学基本理论和膳食设计技能，能在医院营养科、健康管理机构和食品企业从事营养指导、膳食配制和健康教育工作的技术人才。",
+    employmentRate: "87.3%",
+    careers: "医院营养科技师、健康管理公司营养师、食品企业研发/质检员、健身中心营养顾问、学校/养老机构营养配餐员等",
+    predict: { science: { min: 335, minRank: 436000 }, arts: { min: 353, minRank: 250000 } }
+  }
+];
+
+// ============================================================
+//  CALCULATION ENGINE
+// ============================================================
+
+function getBaseLine(category) {
+  // Weighted average of recent years (more weight on recent)
+  const d2023 = HISTORY[2023][category].min;
+  const d2024 = HISTORY[2024][category].min;
+  const predict2025 = PREDICT[category].min;
+  return Math.round(d2023 * 0.2 + d2024 * 0.3 + predict2025 * 0.5);
+}
+
+function getBaseRank(category) {
+  const r2023 = HISTORY[2023][category].minRank;
+  const r2024 = HISTORY[2024][category].minRank;
+  const predict2025 = PREDICT[category].minRank;
+  return Math.round(r2023 * 0.2 + r2024 * 0.3 + predict2025 * 0.5);
+}
+
+function calcProb(score, rank, baseScore, baseRank) {
+  const scoreRatio = (score - baseScore) / 50;
+  const rankRatio = (baseRank - rank) / 100000;
+  const raw = (scoreRatio * 0.6 + rankRatio * 0.4) + 0.5;
+  return Math.max(0, Math.min(1, raw));
+}
+
+function calcMajorProb(score, rank, major, category) {
+  let mBase;
+  if (major.category === 'science' && category === 'arts') return 0.01;
+  if (major.category === 'arts' && category === 'science') return 0.01;
+
+  if (major.predict.science && major.predict.arts) {
+    mBase = category === 'science' ? major.predict.science.min : major.predict.arts.min;
+  } else if (major.predict.min !== undefined) {
+    mBase = major.predict.min;
+  } else {
+    mBase = major.predict[category].min;
+  }
+
+  let mRank;
+  if (major.predict.science && major.predict.arts) {
+    mRank = category === 'science' ? major.predict.science.minRank : major.predict.arts.minRank;
+  } else if (major.predict.minRank !== undefined) {
+    mRank = major.predict.minRank;
+  } else {
+    mRank = major.predict[category].minRank;
+  }
+
+  const scoreGap = score - mBase;
+  const rankGap = mRank - rank;
+
+  let prob;
+  if (scoreGap >= 20) prob = 0.85 + Math.min(0.13, (scoreGap - 20) * 0.005);
+  else if (scoreGap >= 10) prob = 0.7 + (scoreGap - 10) * 0.015;
+  else if (scoreGap >= 5) prob = 0.55 + (scoreGap - 5) * 0.03;
+  else if (scoreGap >= 0) prob = 0.4 + scoreGap * 0.03;
+  else if (scoreGap >= -5) prob = 0.25 + (scoreGap + 5) * 0.03;
+  else if (scoreGap >= -10) prob = 0.1 + (scoreGap + 10) * 0.03;
+  else prob = 0.05;
+
+  // Rank adjustment
+  let rankFactor = 0;
+  if (rankGap > 0) rankFactor = Math.min(0.15, rankGap / 500000);
+  else if (rankGap < 0) rankFactor = Math.max(-0.15, rankGap / 500000);
+
+  prob = Math.max(0.01, Math.min(0.99, prob + rankFactor));
+  return prob;
+}
+
+function getProbLevel(prob) {
+  if (prob >= 0.6) return 'high';
+  if (prob >= 0.25) return 'medium';
+  return 'low';
+}
+
+function getProbLabel(level) {
+  return { high: '冲刺', medium: '稳妥', low: '保底' }[level];
+}
+
+// ============================================================
+//  UI
+// ============================================================
+
+function handleSubmit(e) {
+  e.preventDefault();
+  const score = parseInt(document.getElementById('score').value);
+  const rank = parseInt(document.getElementById('rank').value);
+  const category = document.getElementById('category').value;
+  const interest = document.getElementById('interest').value;
+
+  if (!score || !rank) {
+    alert('请填写完整信息');
+    return false;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  btn.classList.add('loading');
+
+  setTimeout(() => {
+    calcResults(score, rank, category, interest);
+    btn.classList.remove('loading');
+    document.getElementById('tabsContainer').style.display = 'flex';
+    document.getElementById('probCard').style.display = 'block';
+    document.getElementById('resultsContainer').style.display = 'block';
+    document.getElementById('resultsContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 400);
+
+  return false;
+}
+
+function calcResults(score, rank, category, interest) {
+  const baseScore = getBaseLine(category);
+  const baseRank = getBaseRank(category);
+  const probValue = calcProb(score, rank, baseScore, baseRank);
+
+  // Update probability card
+  const level = getProbLevel(probValue);
+  const probCard = document.getElementById('probCard');
+  probCard.className = `prob-card ${level}`;
+  document.getElementById('probValue').textContent = (probValue * 100).toFixed(1) + '%';
+  document.getElementById('probBar').style.width = (probValue * 100) + '%';
+  document.getElementById('schoolMinScore').textContent = baseScore + ' 分';
+  const diff = score - baseScore;
+  document.getElementById('scoreDiff').innerHTML = diff >= 0
+    ? `+${diff} 分 <span class="sub">优势</span>`
+    : `${diff} 分 <span class="sub">差距</span>`;
+  document.getElementById('difficultyLevel').textContent = {
+    high: '✅ 希望较大',
+    medium: '⚠️ 可以尝试',
+    low: '❌ 较为困难'
+  }[level];
+
+  // Filter majors
+  let majors = MAJORS.map(m => {
+    let prob;
+    if (m.category === 'both') {
+      prob = calcMajorProb(score, rank, m, category);
+    } else if (m.category === category || (category === 'science' && m.category === 'science') || (category === 'arts' && m.category === 'arts')) {
+      prob = calcMajorProb(score, rank, m, category);
+    } else {
+      prob = 0.01;
+    }
+    return { ...m, prob };
+  })
+  .filter(m => {
+    if (m.category === 'science' && category === 'arts') return false;
+    if (m.category === 'arts' && category === 'science') return false;
+    return true;
+  })
+  .filter(m => {
+    if (!interest) return true;
+    return m.interest === interest;
+  })
+  .sort((a, b) => b.prob - a.prob);
+
+  document.getElementById('majorCount').textContent = majors.length;
+
+  if (majors.length === 0) {
+    document.getElementById('noResults').style.display = 'block';
+    document.getElementById('majorsGrid').innerHTML = '';
+    return;
+  }
+  document.getElementById('noResults').style.display = 'none';
+
+  // Store results for tabs
+  window._majors = majors;
+  window._category = category;
+
+  // Update counts
+  const counts = { high: 0, medium: 0, low: 0 };
+  majors.forEach(m => {
+    const level = getProbLevel(m.prob);
+    counts[level]++;
+  });
+  document.getElementById('countAll').textContent = majors.length;
+  document.getElementById('countHigh').textContent = counts.high;
+  document.getElementById('countMedium').textContent = counts.medium;
+  document.getElementById('countLow').textContent = counts.low;
+
+  // Switch to all tab
+  switchTab('all');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+
+  const majors = window._majors || [];
+  const filtered = tab === 'all' ? majors : majors.filter(m => getProbLevel(m.prob) === tab);
+  renderMajors(filtered);
+}
+
+function renderMajors(majors) {
+  const grid = document.getElementById('majorsGrid');
+  if (majors.length === 0) {
+    grid.innerHTML = `<div class="no-results" style="display:block;grid-column:1/-1"><div class="icon">📭</div><h3>该分类下暂无专业</h3></div>`;
+    return;
+  }
+
+  grid.innerHTML = majors.map((m, idx) => {
+    const level = getProbLevel(m.prob);
+    const levelLabel = getProbLabel(level);
+    const probPct = (m.prob * 100).toFixed(1);
+    const campus = SCHOOL.campi[m.campus];
+
+    const interestLabels = {
+      clinical: '临床医学类', nursing: '护理类', pharmacy: '药学类',
+      tcm: '中医学类', tech: '医学技术类', rehab: '康复养生类', management: '医药管理类'
+    };
+
+    return `
+      <div class="major-card" style="animation:fadeIn .3s ease ${idx*0.05}s both" onclick="toggleExpand(${m.id})">
+        <div class="prob-tag ${level}">${levelLabel} ${probPct}%</div>
+        <div class="major-name">${m.name}</div>
+        <div class="major-code">专业代码：${m.code} · 学制 ${m.duration}</div>
+        <div class="major-tags">
+          <span class="tag-campus">📍 ${campus.name}</span>
+          <span class="tag-interest">🎯 ${interestLabels[m.interest]}</span>
+          <span class="tag-duration">📅 ${m.duration}</span>
+        </div>
+        <div class="major-stats">
+          <div><span class="stat-label">📊 录取概率</span><span class="stat-value">${probPct}%</span></div>
+          <div><span class="stat-label">💼 就业率</span><span class="stat-value">${m.employmentRate}</span></div>
+          <div><span class="stat-label">📈 预估最低分</span><span class="stat-value">${m.predict.science ? (window._category === 'science' ? m.predict.science.min : m.predict.arts.min) : m.predict.min} 分</span></div>
+          <div><span class="stat-label">📉 预估最低位次</span><span class="stat-value">${((m.predict.science ? (window._category === 'science' ? m.predict.science.minRank : m.predict.arts.minRank) : m.predict.minRank) / 10000).toFixed(1)} 万</span></div>
+        </div>
+        <div class="major-desc" id="desc-${m.id}">
+          <strong>📖 学习内容：</strong>${m.desc}
+        </div>
+        <div class="major-career">
+          <strong>🔹 就业方向：</strong>${m.careers}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleExpand(id) {
+  const desc = document.getElementById('desc-' + id);
+  if (desc) {
+    desc.classList.toggle('expanded');
+  }
+}
+
+// Animation keyframe injection
+const style = document.createElement('style');
+style.textContent = `@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
